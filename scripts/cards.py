@@ -2,7 +2,7 @@
 Live numbers come from the GitHub API; needs GITHUB_TOKEN in the environment."""
 import base64, datetime as dt, json, math, os, pathlib, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'assets'; USER = 'lipanlp'; STAR_REPO = 'Tesla-P4CAN-Ultra'
+OUT = ROOT / 'assets'; HISTORY = ROOT / 'scripts' / 'stars.json'; USER = 'lipanlp'; STAR_REPO = 'Tesla-P4CAN-Ultra'
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 T = {
@@ -22,12 +22,11 @@ def api(path, body=None, accept='application/vnd.github+json'):
 def fetch():
     u = api('graphql', {'query': '''query($u:String!,$r:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date weekday contributionCount}}}}}
       repository(owner:$u,name:$r){stargazerCount forkCount}}''', 'variables': {'u': USER, 'r': STAR_REPO}})['data']
-    stars, page = [], 1
-    while True:
-        p = api(f'repos/{USER}/{STAR_REPO}/stargazers?per_page=100&page={page}', accept='application/vnd.github.star+json')
-        stars += [s['starred_at'][:10] for s in p]; page += 1
-        if len(p) < 100: break
-    return dict(stars=sorted(stars), total=u['repository']['stargazerCount'], forks=u['repository']['forkCount'],
+    # The Actions token cannot list another repository's stargazers, so daily totals are kept in stars.json.
+    total = u['repository']['stargazerCount']; log = json.loads(HISTORY.read_text())
+    log[dt.date.today().isoformat()] = total
+    HISTORY.write_text(json.dumps(log, indent=0, sort_keys=True) + '\n')
+    return dict(stars=log, total=total, forks=u['repository']['forkCount'],
                 weeks=u['user']['contributionsCollection']['contributionCalendar']['weeks'])
 
 def card(c, w, h, label, body, css='', defs=''):
@@ -82,11 +81,12 @@ def stack(c):
     return card(c, 640, 400, '全栈：前端、后端、客户端、固件', o, '@keyframes p{0%,30%,100%{transform:translateY(0)}12%{transform:translateY(-9px)}}.p{animation:p 5.6s ease-in-out infinite}@keyframes d{0%,30%,100%{r:5px}12%{r:9px}}.d{animation:d 5.6s ease-in-out infinite}')
 
 def growth(c, d):
-    days = [dt.date.fromisoformat(s) for s in d['stars']]; a = days[0]; z = max(dt.date.today(), days[-1]); n = max(1, (z-a).days)
-    cum = [sum(x <= a+dt.timedelta(i) for x in days) for i in range(n+1)]; mx = cum[-1]
+    log = d['stars']; a, z = (dt.date.fromisoformat(k) for k in (min(log), max(log))); n = max(1, (z-a).days); cum = []
+    for i in range(n+1): cum.append(log.get((a+dt.timedelta(i)).isoformat(), cum[-1] if cum else 0))
+    mx = max(cum) or 1
     X = lambda i: 40 + i*548/n; Y = lambda v: 344 - v/mx*170
     pts = ' '.join(f'{f(X(i))},{f(Y(v))}' for i, v in enumerate(cum)); L = sum(math.dist((X(i), Y(cum[i])), (X(i+1), Y(cum[i+1]))) for i in range(n))
-    ex, ey = X(n), Y(mx); day = lambda q: f'{q.month} 月 {q.day} 日'
+    ex, ey = X(n), Y(cum[-1]); day = lambda q: f'{q.month} 月 {q.day} 日'
     o = f'''<text x="36" y="60" font-size="30" font-weight="700">{STAR_REPO}</text>
 <text x="36" y="136" font-size="68" font-weight="800" letter-spacing="-2">{d['total']}</text><text class="m" x="{f(48+tw(str(d['total']),68))}" y="134" font-size="25">stars，{n+1} 天</text><text class="m" x="604" y="134" font-size="25" text-anchor="end">{d['forks']} forks</text>
 <path d="M40 344H600" stroke="{c['dim']}" stroke-width="1.5"/><polygon class="ar" points="40,344 {pts} {f(ex)},344" fill="url(#fa)"/><polyline class="ln" points="{pts}" fill="none" stroke="{c['a']}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
