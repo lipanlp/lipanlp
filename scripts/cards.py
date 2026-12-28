@@ -155,7 +155,7 @@ def snake(c, d):
     for j in range(5, -1, -1):
         s = S-2-j*4; lag = j*.2
         eye = f'<circle cx="6" cy="-6" r="3.6" fill="#fff"/><circle cx="6" cy="6" r="3.6" fill="#fff"/>' if j == 0 else ''
-        body += f'<g opacity="{f(1-j*.09)}"><rect x="{-s/2}" y="{-s/2}" width="{s}" height="{s}" rx="{f(s*.32)}" fill="{c["snake"]}"/>{eye}<animateMotion path="{line}" dur="{tot:.2f}s" begin="{lag:.2f}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="{kt}" {"rotate=" + chr(34) + "auto" + chr(34) if j == 0 else ""}/></g>'
+        body += f'<g opacity="{f(1-j*.09)}"><rect x="{-s/2}" y="{-s/2}" width="{s}" height="{s}" rx="{f(s*.32)}" fill="{c["snake"]}"/>{eye}<animateMotion path="{line}" dur="{tot:.2f}s" begin="{lag-tot:.2f}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="{kt}" {"rotate=" + chr(34) + "auto" + chr(34) if j == 0 else ""}/></g>'
     return card(c, W, H, '最近一个季度的 GitHub 贡献', o+f'<g>{body}</g>', css)
 
 if __name__ == '__main__':
