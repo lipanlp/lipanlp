@@ -147,9 +147,9 @@ def snake(c, d):
     for i, (k, q) in enumerate(cells.items()):
         x, y = P(k); o += f'<rect x="{x}" y="{y}" width="{S}" height="{S}" rx="9" fill="{c["heat"][0]}"/>'
         if k in food:
-            t = eat[k]*.2/tot*100
-            o += f'<rect class="e{i}" x="{x}" y="{y}" width="{S}" height="{S}" rx="9" fill="{c["heat"][lvl(q["contributionCount"])]}"/>'
-            css += f'@keyframes e{i}{{0%,{t:.2f}%{{opacity:1}}{t+.3:.2f}%,97%{{opacity:0}}100%{{opacity:1}}}}.e{i}{{animation:e{i} {tot:.2f}s linear infinite}}'
+            t = eat[k]*.2/tot
+            o += (f'<rect x="{x}" y="{y}" width="{S}" height="{S}" rx="9" fill="{c["heat"][lvl(q["contributionCount"])]}">'
+                  f'<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;{t:.4f};{t+.003:.4f};.97;1" dur="{tot:.2f}s" begin="0s" repeatCount="indefinite"/></rect>')
     line = 'M' + 'L'.join(f'{x+S/2:.0f} {y+S/2:.0f}' for x, y in map(P, path)); body = ''
     kt = f'0;{dur/tot:.4f};1'
     for j in range(5, -1, -1):
