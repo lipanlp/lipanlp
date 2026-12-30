@@ -20,13 +20,16 @@ def api(path, body=None, accept='application/vnd.github+json'):
     with urllib.request.urlopen(q, timeout=20) as r: return json.load(r)
 
 def fetch():
-    u = api('graphql', {'query': '''query($u:String!,$r:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date weekday contributionCount}}}}}
+    u = api('graphql', {'query': '''query($u:String!,$r:String!){user(login:$u){
+        contributionsCollection{contributionCalendar{weeks{contributionDays{date weekday contributionCount}}}}
+        repositories(first:60,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){nodes{name stargazerCount forkCount isArchived createdAt}}}
       repository(owner:$u,name:$r){stargazerCount forkCount}}''', 'variables': {'u': USER, 'r': STAR_REPO}})['data']
+    repos = {x['name']: x for x in u['user']['repositories']['nodes']}
     # The Actions token cannot list another repository's stargazers, so daily totals are kept in stars.json.
     total = u['repository']['stargazerCount']; log = json.loads(HISTORY.read_text())
     log[dt.date.today().isoformat()] = total
     HISTORY.write_text(json.dumps(log, indent=0, sort_keys=True) + '\n')
-    return dict(stars=log, total=total, forks=u['repository']['forkCount'],
+    return dict(stars=log, total=total, forks=u['repository']['forkCount'], repos=repos,
                 weeks=u['user']['contributionsCollection']['contributionCalendar']['weeks'])
 
 def card(c, w, h, label, body, css='', defs=''):
@@ -125,6 +128,45 @@ def nodeguard(c):
 .fl{stroke-dasharray:14 16}.ra{animation:ra 9s infinite}.rb{opacity:0;animation:rb 9s infinite}.rx{opacity:0;animation:rx 9s infinite}.ra.fl{animation:ra 9s infinite,fl 5s linear infinite}.rb.fl{animation:rb 9s infinite,fl 5s linear infinite}'''
     return card(c, 640, 400, 'NodeGuard：macOS 网络出口监控与自动切换', o, css)
 
+def recent(iso, days=21):
+    try: return (dt.date.today() - dt.date.fromisoformat(iso[:10])).days <= days
+    except Exception: return False
+
+GLYPHS = {
+ 'phone': '<g transform="translate(30 30)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="13" width="23" height="46" rx="5"/><line x1="23" y1="53" x2="30" y2="53"/><path d="M45 25a13 13 0 0 1 0 22" opacity=".95"/><path d="M52 19a21 21 0 0 1 0 34" opacity=".6"/></g>',
+ 'key': '<g transform="translate(30 30) rotate(45 36 36)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="36" r="11"/><circle cx="24" cy="36" r="3.4" fill="#fff" stroke="none"/><path d="M35 36h24M50 36v8M57 36v6"/></g>',
+ 'pawn': '<g transform="translate(30 30)" fill="#fff"><circle cx="36" cy="20" r="8.5"/><path d="M27.5 28h17c0 7-4.5 9-4.5 15h2.5l3 13H25l3-13h2.5c0-6-4.5-8-4.5-15z"/><rect x="21" y="55" width="30" height="7" rx="3"/></g>',
+}
+
+PROJECTS = [
+ dict(repo='SkyPhone-CN', slug='skyphone', url='https://github.com/lipanlp/SkyPhone-CN', title='SkyPhone CN', glyph='phone',
+      g0='#6366f1', g1='#38bdf8', desc=['用中文语音控制 iPhone，', '保留现有网络分流。'], tags=['Swift', 'WebRTC', 'iOS']),
+ dict(repo='Tesla-Root-Ultra', slug='teslaroot', url='https://github.com/lipanlp/Tesla-Root-Ultra', title='Tesla Root Ultra', glyph='key',
+      g0='#f59e0b', g1='#ef4444', desc=['特斯拉车机 Root 工具套件，', 'U 盘写入 · SSH · 补丁。'], tags=['Python', 'Tesla']),
+ dict(repo='jcc-brain-v1', slug='jccbrain', url='https://github.com/lipanlp/jcc-brain-v1', title='金铲铲大脑', glyph='pawn',
+      g0='#8b5cf6', g1='#d946ef', desc=['金铲铲之战 AI 辅助决策，', '读屏识别 · 运营建议。'], tags=['Python', 'Vue', 'macOS']),
+]
+
+def compact(c, p, repos):
+    r = repos.get(p['repo'], {}); W, H = 430, 340
+    if r.get('isArchived'): bt, bc, bfg = '已归档', c['chip'], c['mut']
+    elif recent(r.get('createdAt', '')): bt, bc, bfg = '新', p['g1'], '#fff'
+    elif r.get('stargazerCount', 0): bt, bc, bfg = f"★ {r['stargazerCount']}", c['chip'], c['fg']
+    else: bt = None
+    badge = ''
+    if bt:
+        bw = tw(bt, 20) + 30
+        badge = f'<rect x="{f(W-30-bw)}" y="34" width="{f(bw)}" height="36" rx="18" fill="{bc}"/><text x="{f(W-30-bw/2)}" y="59" font-size="20" text-anchor="middle" fill="{bfg}">{bt}</text>'
+    desc = ''.join(f'<text class="m" x="30" y="{192+i*30}" font-size="20">{line}</text>' for i, line in enumerate(p['desc']))
+    body = (f'<circle class="pz" cx="66" cy="66" r="50" fill="url(#em)"/><rect x="30" y="30" width="72" height="72" rx="20" fill="url(#em)"/>'
+            f'<g clip-path="url(#es)"><g transform="skewX(-18)"><rect class="sh" x="-26" y="26" width="16" height="84" fill="#fff" opacity=".4"/></g></g>{GLYPHS[p["glyph"]]}'
+            f'{badge}<text x="30" y="150" font-size="28" font-weight="700">{p["title"]}</text>{desc}{chips(c, 30, 272, p["tags"])}')
+    defs = (f'<linearGradient id="em" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{p["g0"]}"/><stop offset="1" stop-color="{p["g1"]}"/></linearGradient>'
+            f'<clipPath id="es"><rect x="30" y="30" width="72" height="72" rx="20"/></clipPath>')
+    css = ('@keyframes sh{0%,72%{transform:translateX(-30px)}84%,100%{transform:translateX(118px)}}.sh{animation:sh 5.5s ease-in-out infinite}'
+           '@keyframes pz{0%,100%{opacity:.14}50%{opacity:.26}}.pz{animation:pz 4.5s ease-in-out infinite}')
+    return card(c, W, H, f"{p['title']}：{p['desc'][0]}{p['desc'][1]}", body, css, defs)
+
 def snake(c, d):
     """The last quarter of contributions; a snake eats the active days, then they grow back."""
     N = 13; weeks = d['weeks'][-N:]; S, G = 37, 44; ox, oy = 37, 76; W, H = 640, 400
@@ -163,3 +205,5 @@ if __name__ == '__main__':
     for n, c in T.items():
         for k, v in dict(hello=hello(c), stack=stack(c), stars=growth(c, d), p4can=p4can(c, n), nodeguard=nodeguard(c), activity=snake(c, d)).items():
             (OUT/f'{k}-{n}.svg').write_text(v+'\n')
+        for pr in PROJECTS:
+            (OUT/f"{pr['slug']}-{n}.svg").write_text(compact(c, pr, d['repos'])+'\n')
