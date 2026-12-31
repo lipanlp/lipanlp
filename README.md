@@ -33,13 +33,16 @@ Telegram `@xssxboss` &nbsp;·&nbsp; Discord `gameboss1337` &nbsp;·&nbsp; `wangz
 
 <div align="center">
 <a href="https://github.com/lipanlp/Tesla-P4CAN-Ultra"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p4can-dark.svg"><img src="./assets/p4can-light.svg" width="410" alt="Tesla-P4CAN-Ultra：特斯拉三路 CAN 固件"></picture></a>
-<a href="https://github.com/lipanlp/NodeGuard"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nodeguard-dark.svg"><img src="./assets/nodeguard-light.svg" width="410" alt="NodeGuard：macOS 网络出口监控与自动切换"></picture></a>
 </div>
 
 <div align="center">
 <a href="https://github.com/lipanlp/SkyPhone-CN"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/skyphone-dark.svg"><img src="./assets/skyphone-light.svg" width="270" alt="SkyPhone CN：用中文语音控制 iPhone"></picture></a>
 <a href="https://github.com/lipanlp/Tesla-Root-Ultra"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/teslaroot-dark.svg"><img src="./assets/teslaroot-light.svg" width="270" alt="Tesla Root Ultra：特斯拉车机 Root 工具套件"></picture></a>
+</div>
+
+<div align="center">
 <a href="https://github.com/lipanlp/jcc-brain-v1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/jccbrain-dark.svg"><img src="./assets/jccbrain-light.svg" width="270" alt="金铲铲大脑：金铲铲之战 AI 辅助决策"></picture></a>
+<a href="https://github.com/lipanlp/NodeGuard"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nodeguard-dark.svg"><img src="./assets/nodeguard-light.svg" width="270" alt="NodeGuard 节点哨兵：macOS 网络出口监控与自动切换"></picture></a>
 </div>
 
 ### 📈 Activity

@@ -113,21 +113,6 @@ def p4can(c, name):
 <g transform="translate(396 46) rotate(6 100 200)"><rect x="-9" y="-9" width="218" height="430" rx="31" fill="#0a0f1a" stroke="{c['line']}" stroke-width="2"/><image width="200" height="377" href="data:image/jpeg;base64,{img}" clip-path="url(#ph)"/></g>'''
     return card(c, 640, 400, 'Tesla-P4CAN-Ultra：特斯拉三路 CAN 固件', body, f'@keyframes wv{{to{{transform:translateX(-{len(bits)*8}px)}}}}.wv{{animation:wv 22s linear infinite}}', '<clipPath id="ph"><rect width="200" height="420" rx="23"/></clipPath>')
 
-def nodeguard(c):
-    src, dst = (72, 300), (566, 300); mid = [(320, 232), (320, 300), (320, 368-4)]
-    o = ''.join(f'<path d="M{src[0]} {src[1]}C200 300 200 {y} {x} {y}S440 300 {dst[0]} {dst[1]}" fill="none" stroke="{c["dim"]}" stroke-width="3"/>' for x, y in mid)
-    for i, cls in ((0, 'ra'), (1, 'rb')):
-        x, y = mid[i]; o += f'<path class="{cls} fl" d="M{src[0]} {src[1]}C200 300 200 {y} {x} {y}S440 300 {dst[0]} {dst[1]}" fill="none" stroke="{c["b"]}" stroke-width="5" stroke-linecap="round"/>'
-    for i, (x, y) in enumerate(mid):
-        o += f'<circle cx="{x}" cy="{y}" r="17" fill="{c["bg0"]}" stroke="{c["dim"]}" stroke-width="3"/>'
-        if i < 2: o += f'<g class="{"ra" if i == 0 else "rb"}"><circle cx="{x}" cy="{y}" r="17" fill="{c["bg0"]}" stroke="{c["b"]}" stroke-width="4"/><path d="M{x-7} {y}l5 6 9-11" fill="none" stroke="{c["b"]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'
-        if i == 0: o += f'<g class="rx"><circle cx="{x}" cy="{y}" r="17" fill="{c["bg0"]}" stroke="{c["bad"]}" stroke-width="4"/><path d="M{x-6} {y-6}l12 12m0-12l-12 12" stroke="{c["bad"]}" stroke-width="4" stroke-linecap="round"/></g>'
-    o += f'''<g fill="{c['bg0']}" stroke="{c['a']}" stroke-width="4" stroke-linejoin="round"><rect x="42" y="276" width="60" height="40" rx="5"/><path d="M32 324h80" stroke-linecap="round"/><circle cx="566" cy="300" r="27"/><path fill="none" d="M539 300h54M566 273c-15 15-15 39 0 54c15-15 15-39 0-54"/></g>
-<text x="36" y="64" font-size="32" font-weight="700">NodeGuard 节点哨兵</text><text class="m" x="36" y="108" font-size="23">macOS 网络出口监控，断线时自动切换线路。</text>{chips(c, 36, 134, ['Swift', 'SwiftUI', 'macOS'])}'''
-    css = '''@keyframes fl{to{stroke-dashoffset:-240}}@keyframes ra{0%,42%{opacity:1}45%,94%{opacity:0}98%,100%{opacity:1}}@keyframes rb{0%,50%{opacity:0}54%,92%{opacity:1}96%,100%{opacity:0}}@keyframes rx{0%,42%{opacity:0}45%,92%{opacity:1}96%,100%{opacity:0}}
-.fl{stroke-dasharray:14 16}.ra{animation:ra 9s infinite}.rb{opacity:0;animation:rb 9s infinite}.rx{opacity:0;animation:rx 9s infinite}.ra.fl{animation:ra 9s infinite,fl 5s linear infinite}.rb.fl{animation:rb 9s infinite,fl 5s linear infinite}'''
-    return card(c, 640, 400, 'NodeGuard：macOS 网络出口监控与自动切换', o, css)
-
 def recent(iso, days=21):
     try: return (dt.date.today() - dt.date.fromisoformat(iso[:10])).days <= days
     except Exception: return False
@@ -136,6 +121,7 @@ GLYPHS = {
  'phone': '<g transform="translate(30 30)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="13" width="23" height="46" rx="5"/><line x1="23" y1="53" x2="30" y2="53"/><path d="M45 25a13 13 0 0 1 0 22" opacity=".95"/><path d="M52 19a21 21 0 0 1 0 34" opacity=".6"/></g>',
  'key': '<g transform="translate(30 30) rotate(45 36 36)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="36" r="11"/><circle cx="24" cy="36" r="3.4" fill="#fff" stroke="none"/><path d="M35 36h24M50 36v8M57 36v6"/></g>',
  'pawn': '<g transform="translate(30 30)" fill="#fff"><circle cx="36" cy="20" r="8.5"/><path d="M27.5 28h17c0 7-4.5 9-4.5 15h2.5l3 13H25l3-13h2.5c0-6-4.5-8-4.5-15z"/><rect x="21" y="55" width="30" height="7" rx="3"/></g>',
+ 'shield': '<g transform="translate(30 30)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12l21 8v15c0 15-11 22-21 26-10-4-21-11-21-26V20z"/><path d="M27 35l6 7 13-14"/></g>',
 }
 
 PROJECTS = [
@@ -145,6 +131,8 @@ PROJECTS = [
       g0='#f59e0b', g1='#ef4444', desc=['特斯拉车机 Root 工具套件，', 'U 盘写入 · SSH · 补丁。'], tags=['Python', 'Tesla']),
  dict(repo='jcc-brain-v1', slug='jccbrain', url='https://github.com/lipanlp/jcc-brain-v1', title='金铲铲大脑', glyph='pawn',
       g0='#8b5cf6', g1='#d946ef', desc=['金铲铲之战 AI 辅助决策，', '读屏识别 · 运营建议。'], tags=['Python', 'Vue', 'macOS']),
+ dict(repo='NodeGuard', slug='nodeguard', url='https://github.com/lipanlp/NodeGuard', title='NodeGuard 节点哨兵', glyph='shield',
+      g0='#10b981', g1='#06b6d4', desc=['macOS 网络出口监控，', '断线自动切换线路。'], tags=['Swift', 'SwiftUI', 'macOS']),
 ]
 
 def compact(c, p, repos):
@@ -203,7 +191,7 @@ def snake(c, d):
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True); d = fetch()
     for n, c in T.items():
-        for k, v in dict(hello=hello(c), stack=stack(c), stars=growth(c, d), p4can=p4can(c, n), nodeguard=nodeguard(c), activity=snake(c, d)).items():
+        for k, v in dict(hello=hello(c), stack=stack(c), stars=growth(c, d), p4can=p4can(c, n), activity=snake(c, d)).items():
             (OUT/f'{k}-{n}.svg').write_text(v+'\n')
         for pr in PROJECTS:
             (OUT/f"{pr['slug']}-{n}.svg").write_text(compact(c, pr, d['repos'])+'\n')
