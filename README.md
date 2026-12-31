@@ -19,9 +19,9 @@ Telegram `@xssxboss` &nbsp;·&nbsp; Discord `gameboss1337` &nbsp;·&nbsp; `wangz
 
 ### 👨‍💻 About Me
 
-🌐 &nbsp;**全栈开发**，网页、后端、客户端、固件都做
+🌐 &nbsp;**全栈开发**，网页、后端、客户端、固件全都做
 
-🚗 &nbsp;正在做 [Tesla-P4CAN-Ultra](https://github.com/lipanlp/Tesla-P4CAN-Ultra)，特斯拉三路 CAN 固件
+🔍 &nbsp;也做**逆向开发**，车机 Root、总线协议、读屏自动化都折腾过
 
 🛠️ &nbsp;喜欢把一个想法从界面一路做到硬件
 
