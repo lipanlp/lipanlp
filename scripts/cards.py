@@ -53,7 +53,7 @@ def chips(c, x, y, names):
 def hello(c):
     """Typewriter that cycles through three lines."""
     W, H, fs = 1000, 84, 38
-    lines = [("Hi there ", "👋", ", I'm Freedom404"), ("全栈开发，前端后端客户端固件都做", "", ""), ("有项目想合作？直接找我聊", "", "")]
+    lines = [("Hi there ", "👋", ", I'm Freedom404"), ("精通全栈开发与逆向工程", "", ""), ("承接商业定制与技术攻坚", "", "")]
     n = len(lines); o = css = ''
     for i, (l, e, r) in enumerate(lines):
         cw = lambda s: sum(fs if ord(ch) > 0x2e80 else fs*.602 for ch in s)
@@ -66,7 +66,7 @@ def hello(c):
         css += f'''@keyframes r{i}{{0%,{f(t[0])}%{{transform:scaleX(0);animation-timing-function:steps({chars})}}{f(t[1])}%,{f(t[2])}%{{transform:scaleX(1);animation-timing-function:steps({chars})}}{f(t[3])}%,100%{{transform:scaleX(0)}}}}
 .r{i}{{transform-origin:{f(x-2)}px 0;animation:r{i} 15s infinite}}@keyframes m{i}{{0%,{f(t[0])}%{{transform:translateX(0);animation-timing-function:steps({chars})}}{f(t[1])}%,{f(t[2])}%{{transform:translateX({f(w)}px);animation-timing-function:steps({chars})}}{f(t[3])}%,100%{{transform:translateX(0)}}}}.m{i}{{animation:m{i} 15s infinite}}
 @keyframes l{i}{{{"0%" if i == 0 else f"0%,{s-.01:.2f}%{{visibility:hidden}}{s:.2f}%"},{s+k-.02:.2f}%{{visibility:visible}}{"" if i == n-1 else f"{s+k:.2f}%,100%{{visibility:hidden}}"}}}.l{i}{{animation:l{i} 15s infinite step-end}}'''
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Hi there, I'm Freedom404。全栈开发，欢迎合作"><style>text{{font-family:{MONO},{SANS};font-weight:600;fill:{c['fg']}}}
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Hi there, I'm Freedom404。精通全栈开发与逆向工程，承接商业合作"><style>text{{font-family:{MONO},{SANS};font-weight:600;fill:{c['fg']}}}
 @keyframes w{{0%,60%,100%{{transform:rotate(0)}}10%,30%{{transform:rotate(16deg)}}20%,40%{{transform:rotate(-10deg)}}}}.w{{transform-origin:32px 0;animation:w 2.5s infinite}}{css}{RM.replace('}}', '}.l1,.l2{visibility:hidden}.cur{display:none}}')}</style>{o}</svg>'''
 
 def stack(c):
